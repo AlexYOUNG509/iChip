@@ -1,0 +1,30 @@
+# Build outputs
+build/
+out/
+dist/
+
+# Simulation outputs
+*.vcd
+*.fst
+*.wdb
+*.jou
+*.log
+
+# Tool-generated files
+.Xil/
+*.runs/
+*.cache/
+*.hw/
+*.ip_user_files/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+

@@ -1,0 +1,6 @@
+[submodule "third_party/hlslibs/ac_types"]
+	path = third_party/hlslibs/ac_types
+	url = https://github.com/hlslibs/ac_types.git
+[submodule "third_party/hlslibs/ac_math"]
+	path = third_party/hlslibs/ac_math
+	url = https://github.com/hlslibs/ac_math.git

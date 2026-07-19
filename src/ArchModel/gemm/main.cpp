@@ -1,12 +1,50 @@
 #include "gemm.h"
 
+#include <cstdio>
 #include <iostream>
 #include <random>
+#include <string>
 #include <vector>
 
 namespace gemm = ichip::archmodel::gemm;
 
 namespace {
+
+// 输出 dump 文件供 HLS testbench 读取
+void dump_gemm_data(const std::vector<gemm::input_t>& a,
+                    const std::vector<gemm::input_t>& b,
+                    const std::vector<gemm::accum_t>& c,
+                    gemm::GemmShape shape,
+                    const char* dump_dir)
+{
+    std::string mkdir_cmd = std::string("mkdir -p ") + dump_dir + " 2>nul";
+    std::system(mkdir_cmd.c_str());
+
+    std::string shape_path = std::string(dump_dir) + "/shape.txt";
+    FILE* f_shape = fopen(shape_path.c_str(), "w");
+    if (f_shape) {
+        fprintf(f_shape, "%d %d %d", shape.m, shape.n, shape.k);
+        fclose(f_shape);
+    }
+
+    std::string a_path = std::string(dump_dir) + "/a_dump.bin";
+    std::string b_path = std::string(dump_dir) + "/b_dump.bin";
+    std::string c_path = std::string(dump_dir) + "/c_dump.bin";
+
+    FILE* f_a = fopen(a_path.c_str(), "wb");
+    FILE* f_b = fopen(b_path.c_str(), "wb");
+    FILE* f_c = fopen(c_path.c_str(), "wb");
+
+    if (f_a) fwrite(a.data(), sizeof(gemm::input_t), a.size(), f_a);
+    if (f_b) fwrite(b.data(), sizeof(gemm::input_t), b.size(), f_b);
+    if (f_c) fwrite(c.data(), sizeof(gemm::accum_t), c.size(), f_c);
+
+    if (f_a) fclose(f_a);
+    if (f_b) fclose(f_b);
+    if (f_c) fclose(f_c);
+
+    std::cout << "\nDump files written to " << dump_dir << "/\n";
+}
 
 void print_matrix(const std::vector<gemm::accum_t>& matrix,
                   int rows,
@@ -64,6 +102,9 @@ int main()
     gemm::GemmStats tiled_stats;
     gemm::gemm_top(a.data(), b.data(), c_ref.data(), shape, &ref_stats);
     gemm::gemm_tiled(a, b, c_tiled, shape, 2, 2, 2, &tiled_stats);
+
+    // Dump input and golden output for HLS verification
+    dump_gemm_data(a, b, c_ref, shape, "build/gemm_dump");
 
     std::cout << "Random seed = " << seed << "\n\n";
     std::cout << "Reference GEMM result:\n";
